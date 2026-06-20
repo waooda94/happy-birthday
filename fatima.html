@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Fatima!</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        /* Forces background to cover every pixel */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            display: block;
+        }
+
+        #text-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 90%;
+            max-width: 1200px;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        .glow-text {
+            font-weight: bold;
+            color: #ff0000; 
+            text-shadow: 0 0 10px #cc0000, 0 0 20px #990000, 0 0 40px #ff0000;
+            text-transform: uppercase;
+            word-wrap: break-word;
+        }
+
+        #message {
+            /* Smooth fluid sizing: changes based on screen width */
+            font-size: 8vw; 
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+            line-height: 1.2;
+        }
+
+        /* Responsive fallback for very small or very large displays */
+        @media (max-width: 480px) {
+            #message { font-size: 11vw; }
+        }
+        @media (min-width: 1400px) {
+            #message { font-size: 110px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartMatrix"></canvas>
+
+    <div id="text-container">
+        <div id="message" class="glow-text"></div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('heartMatrix');
+        const ctx = canvas.getContext('2d');
+
+        function setupCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', setupCanvas);
+        setupCanvas();
+
+        // Background Hearts: Use the ♡ symbol in Red
+        const heartSymbol = '♡';
+        const fontSize = 24;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = Array(columns).fill(1);
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "#ff0000"; // Red color for background hearts
+            ctx.font = fontSize + 'px Courier New';
+
+            // Re-check columns in case window was resized
+            if (drops.length !== Math.floor(canvas.width / fontSize)) {
+                columns = Math.floor(canvas.width / fontSize);
+                drops = Array(columns).fill(1);
+            }
+
+            for (let i = 0; i < drops.length; i++) {
+                ctx.fillText(heartSymbol, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.98) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(draw, 60);
+
+        // Countdown followed by the final massive message
+        const steps = ["3", "2", "1", "HAPPY", "BIRTHDAY", "TO", "FATIMA", "HAPPY BIRTHDAY FATIMA! ❤️"];
+        let count = 0;
+        const msgDiv = document.getElementById('message');
+
+        function runSequence() {
+            if (count < steps.length) {
+                msgDiv.style.opacity = 0;
+                setTimeout(() => {
+                    msgDiv.innerText = steps[count];
+                    msgDiv.style.opacity = 1;
+                    
+                    // If it's the last massive message, keep it on screen permanently
+                    if (count === steps.length - 1) {
+                        return; 
+                    }
+                    
+                    count++;
+                    setTimeout(runSequence, 900);
+                }, 400);
+            }
+        }
+        setTimeout(runSequence, 1000);
+    </script>
+</body>
+</html>
